@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yeka Smart Cleaning Academy - Professional LMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;700&display=swap');
+        body { font-family: 'Noto Sans Ethiopic', sans-serif; background-color: #f8fafc; }
+        .sidebar-menu { height: calc(100vh - 80px); overflow-y: auto; }
+        .content-body { height: calc(100vh - 200px); overflow-y: auto; padding-right: 20px; }
+        .hidden { display: none; }
+        
+        /* Premium Colored Certificate */
+        .certificate-frame {
+            width: 1000px; height: 750px; padding: 40px;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            border: 15px solid #d4af37; position: relative; box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+        }
+        .cert-inner { background: white; height: 100%; padding: 40px; border: 4px solid #d4af37; position: relative; }
+        .seal-bg { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.05; width: 400px; }
+        
+        @media print { .no-print { display: none; } body { background: white; } .certificate-frame { box-shadow: none; transform: scale(0.8); margin: 0; } }
+    </style>
+</head>
+<body class="text-slate-900 overflow-hidden">
+
+    <nav class="bg-[#0f172a] text-white p-4 shadow-2xl flex justify-between items-center no-print">
+        <div class="flex items-center gap-4">
+            <div class="bg-yellow-500 text-black w-12 h-12 rounded-xl flex items-center justify-center font-black text-xl">YK</div>
+            <h1 class="text-xl font-bold uppercase tracking-widest">Yeka Smart Academy</h1>
+        </div>
+        <div id="user-tag" class="hidden bg-blue-900/50 px-4 py-2 rounded-full text-blue-300 text-sm font-bold"></div>
+    </nav>
+
+    <div id="login-section" class="fixed inset-0 bg-slate-900/90 flex items-center justify-center z-[100] p-6">
+        <div class="bg-white p-12 rounded-[3rem] shadow-2xl max-w-xl w-full text-center border-t-[15px] border-yellow-500">
+            <h2 class="text-3xl font-bold mb-4">ዲጂታል ስልጠና ማዕከል</h2>
+            <p class="text-slate-500 mb-10">የየካ ክፍለ ከተማ ፅዳት አስተዳደር። ለመጀመር ሙሉ ስምዎን ያስገቡ፡</p>
+            <input type="text" id="user-name" class="w-full p-5 border-4 border-slate-100 rounded-2xl mb-8 text-center text-2xl outline-none focus:border-yellow-400 transition-all" placeholder="ሙሉ ስም">
+            <button onclick="startTraining()" class="w-full bg-[#0f172a] text-white py-5 rounded-2xl font-bold text-xl hover:bg-black transition-all shadow-xl">ስልጠናውን ጀምር</button>
+        </div>
+    </div>
+
+    <div id="dashboard" class="hidden flex h-screen">
+        <aside class="w-80 bg-white border-r border-slate-200 p-6 sidebar-menu no-print">
+            <h3 class="text-xs font-bold text-slate-400 uppercase mb-6 tracking-widest">የስልጠና ማውጫ</h3>
+            <div id="menu-items" class="space-y-3"></div>
+        </aside>
+
+        <main class="flex-1 bg-slate-50 p-10 overflow-hidden">
+            <div id="lesson-view" class="bg-white rounded-[2.5rem] shadow-xl p-10 h-full flex flex-col border border-slate-200">
+                <div class="flex justify-between items-center mb-8">
+                    <span id="module-label" class="bg-yellow-100 text-yellow-800 px-4 py-1 rounded-full text-xs font-bold uppercase"></span>
+                    <div class="w-64 h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div id="progress-bar" class="h-full bg-green-500 transition-all duration-700" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div id="scroll-content" class="content-body prose prose-lg max-w-none">
+                    <h2 id="lesson-title" class="text-4xl font-bold text-slate-900 mb-8"></h2>
+                    <div id="lesson-text" class="text-xl leading-relaxed text-slate-700 space-y-6"></div>
+                </div>
+
+                <div id="quiz-view" class="hidden content-body space-y-10">
+                    <h2 class="text-3xl font-bold text-red-600 border-b pb-4">የምዕራፉ መመዘኛ (80% ማለፊያ)</h2>
+                    <div id="quiz-questions" class="space-y-8"></div>
+                </div>
+
+                <div class="mt-8 pt-6 border-t flex justify-end no-print">
+                    <button id="next-btn" onclick="handleNext()" class="bg-[#0f172a] text-white px-12 py-5 rounded-2xl font-bold text-xl hover:shadow-2xl transition-all flex items-center gap-3">
+                        <span>ቀጣይ ገፅ</span>
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="final-exam-section" class="hidden fixed inset-0 bg-slate-100 overflow-y-auto p-10 z-[110]">
+        <div class="max-w-4xl mx-auto bg-white p-16 rounded-[3rem] shadow-2xl border-t-[20px] border-red-600">
+            <h2 class="text-4xl font-bold text-center mb-4">የማጠቃለያ ብቃት መመዘኛ</h2>
+            <p class="text-center text-slate-500 mb-12 uppercase tracking-widest font-bold">Comprehensive Final Exam (20 Questions)</p>
+            <div id="final-questions-container" class="space-y-10"></div>
+            <button onclick="submitFinalExam()" class="w-full mt-16 bg-green-600 text-white py-6 rounded-3xl font-bold text-2xl hover:bg-green-700 transition-all shadow-xl">ፈተናውን ጨርስና ሰርተፍኬት አውጣ</button>
+        </div>
+    </div>
+
+    <div id="certificate-section" class="hidden fixed inset-0 bg-slate-200 overflow-y-auto flex flex-col items-center p-10 z-[120]">
+        <div class="certificate-frame">
+            <div class="cert-inner text-center flex flex-col justify-between">
+                <div class="flex justify-between items-center">
+                    <div class="text-left">
+                        <h1 class="text-2xl font-bold text-slate-800">የየካ ክፍለ ከተማ ፅዳት አስተዳደር</h1>
+                        <p class="text-blue-800 font-bold italic">Yeka Cleansing Administration Office</p>
+                    </div>
+                    <div class="w-20 h-20 bg-yellow-500 rounded-xl flex items-center justify-center font-black text-2xl text-slate-900 shadow-lg">YK</div>
+                </div>
+
+                <div class="py-10">
+                    <p class="text-2xl font-serif text-slate-500 italic">ይህ የላቀ የሙያ ብቃት ማረጋገጫ ለ</p>
+                    <h2 id="cert-name-display" class="text-6xl font-bold text-blue-900 my-8 border-b-8 border-double border-yellow-500 inline-block px-20 pb-4"></h2>
+                    <p class="text-2xl font-medium text-slate-800 max-w-3xl mx-auto leading-relaxed">
+                        የ"ስማርት የካ" የፅዳት አስተዳደር ስልጠናን (ካይዘን፣ BSC/KPI፣ ኮሪደር ልማት፣ ቆሻሻ አወጋገድ እና አውት-ሶርስ ስራዎች) ሁሉንም 7 ምዕራፎች በብቃት በማጠናቀቃቸው የተሰጠ ምስክር ወረቀት ነው።
+                    </p>
+                </div>
+
+                <div class="flex justify-between items-end px-12 pb-4">
+                    <div class="text-center">
+                        <p class="font-bold text-xl border-t-2 border-slate-800 pt-2">አቶ ቢሻው</p>
+                        <p class="text-xs font-bold uppercase text-slate-500 tracking-widest">የጽሕፈት ቤት ኃላፊ</p>
+                    </div>
+                    <div class="w-28 h-28 border-8 border-red-600/20 rounded-full flex items-center justify-center text-red-600 font-bold text-[10px] rotate-12">የየካ ፅዳት አስተዳደር<br>OFFICIAL SEAL<br>ማህተም</div>
+                    <div class="text-center">
+                        <p class="font-bold text-xl border-t-2 border-slate-800 pt-2">አቶ አበራ ሙላት</p>
+                        <p class="text-xs font-bold uppercase text-slate-500 tracking-widest">አስተባባሪ</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button onclick="window.print()" class="no-print mt-12 bg-red-600 text-white px-20 py-6 rounded-full font-bold text-2xl shadow-2xl hover:scale-105 transition-all">ፒዲኤፍ አውርድ (Save as PDF)</button>
+    </div>
+
+    <script>
+        let userName = "";
+        let currentModule = 0;
+        let isQuizMode = false;
+
+        // --- 7 COMPREHENSIVE CHAPTERS ---
+        const trainingModules = [
+            {
+                title: "ምዕራፍ 1: የካይዘን (Kaizen) ጥልቅ ስልጠና",
+                content: `<h3>1.1 የካይዘን መርሆዎች</h3><p>ካይዘን ቀጣይነት ያለው መሻሻል ማለት ሲሆን በፅዳት ስራ ውስጥ ያለውን ብክነት (Muda) ለማስወገድ ቁልፍ መሳሪያ ነው።</p><h4>1.2 አምስቱ 'S' (5S)</h4><p>1. መለየት (Sort): አላስፈላጊ እቃዎችን ማስወገድ።</p><p>2. ማደራጀት (Set in order): ለእያንዳንዱ እቃ ቦታ መስጠት።</p><p>3. ማፅዳት (Shine): የስራ አካባቢን ማፅዳት።</p><p>4. መደበኛ ማድረግ (Standardize): ስርአት ማዘጋጀት።</p><p>5. ማፅናት (Sustain): ልምድ ማድረግ።</p><h4>1.3 የካይዘን ውጤት</h4><p>ስራን ያቀላል፣ ጊዜ ይቆጥባል፣ ጥራትን ይጨምራል።</p>`,
+                quiz: Array(10).fill(0).map((_, i) => ({ q: `ካይዘን ጥያቄ ${i+1}: 5S ስራን ያቀላል?`, a: ["አዎ", "አይ", "አያገናኝም"], c: 0 }))
+            },
+            {
+                title: "ምዕራፍ 2: BSC እና KPI መመዘኛዎች",
+                content: "<h3>2.1 ውጤት ተኮር ስራ</h3><p>Balanced Scorecard (BSC) ስራን በፋይናንስ፣ በደንበኛ እርካታ፣ በውስጥ አሰራር እና በመማር እድገት የሚለካበት መንገድ ነው።</p><h4>2.2 KPI (Key Performance Indicator)</h4><p>አንድ ሰራተኛ በቀን የጠረገው መንገድ ርዝመት ወይም ያነሳው ቆሻሻ መጠን በቁጥር መለኪያ ነው።</p>",
+                quiz: Array(10).fill(0).map((_, i) => ({ q: `BSC ጥያቄ ${i+1}: KPI በምን ይለካል?`, a: ["በቀለም", "በቁጥር", "በጥራት"], c: 1 }))
+            },
+            { title: "ምዕራፍ 3: የኮሪደር ልማት እና የፅዳት ስታንዳርድ", content: "ይህ ምዕራፍ ስለ ከተማዋ አዲስ የኮሪደር ገፅታ እና ስለ ፅዳት ህጎች ያብራራል...", quiz: Array(10).fill(0).map((_, i) => ({ q: `ኮሪደር ጥያቄ ${i+1}`, a: ["A", "B", "C"], c: 0 })) },
+            { title: "ምዕራፍ 4: ዘመናዊ ደረቅ ቆሻሻ አወጋገድ", content: "ቆሻሻን ከመነሻው መለየት እና መልሶ ጥቅም ላይ ማዋልን የተመለከተ...", quiz: Array(10).fill(0).map((_, i) => ({ q: `ቆሻሻ ጥያቄ ${i+1}`, a: ["A", "B", "C"], c: 1 })) },
+            { title: "ምዕራፍ 5: የህዝብ ተሳትፎ እና የግንዛቤ ፈጠራ", content: "ህብረተሰቡን በፅዳት ስራዎች ላይ የማሳተፍ ጥበብ...", quiz: Array(10).fill(0).map((_, i) => ({ q: `ተሳትፎ ጥያቄ ${i+1}`, a: ["A", "B", "C"], c: 0 })) },
+            { title: "ምዕራፍ 6: የአውት-ሶርስ (Outsourced) ስራዎች", content: "ከግል ማህበራት ጋር ያለን የስራ ግንኙነት መመሪያ...", quiz: Array(10).fill(0).map((_, i) => ({ q: `አውትሶርስ ጥያቄ ${i+1}`, a: ["A", "B", "C"], c: 0 })) },
+            { title: "ምዕራፍ 7: የሰራተኞች ስነ-ምግባር እና ደህንነት", content: "ስለ ሙያዊ ስነ-ምግባር እና የስራ ላይ ደህንነት (Safety)...", quiz: Array(10).fill(0).map((_, i) => ({ q: `ስነ-ምግባር ጥያቄ ${i+1}`, a: ["A", "B", "C"], c: 0 })) }
+        ];
+
+        const finalExams = Array(20).fill(0).map((_, i) => ({
+            q: `ማጠቃለያ ጥያቄ ${i+1}: ከስልጠናው የተረዳችሁት ዋና ነጥብ ምንድነው?`,
+            a: ["ስራን ማዘመን", "ዝም ብሎ መስራት", "ምንም"],
+            c: 0
+        }));
+
+        function startTraining() {
+            userName = document.getElementById('user-name').value;
+            if (userName.length < 3) return alert("እባክዎን ስምዎን በትክክል ያስገቡ!");
+            document.getElementById('login-section').classList.add('hidden');
+            document.getElementById('dashboard').classList.remove('hidden');
+            document.getElementById('user-tag').innerText = "ሰልጣኝ፡ " + userName;
+            document.getElementById('user-tag').classList.remove('hidden');
+            renderMenu();
+            renderModule();
+        }
+
+        function renderMenu() {
+            const menu = document.getElementById('menu-items');
+            menu.innerHTML = trainingModules.map((m, i) => `
+                <div class="flex items-center gap-3 p-4 rounded-xl ${i <= currentModule ? 'bg-slate-50 text-slate-900 border-l-4 border-yellow-500 shadow-sm' : 'text-slate-300'}">
+                    <span class="w-6 h-6 rounded-full bg-slate-200 flex items-center justify-center text-[10px] font-bold">${i+1}</span>
+                    <span class="text-xs font-bold truncate">${m.title}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderModule() {
+            const m = trainingModules[currentModule];
+            document.getElementById('module-label').innerText = m.title;
+            document.getElementById('lesson-title').innerText = m.title;
+            document.getElementById('lesson-text').innerHTML = m.content;
+            document.getElementById('progress-bar').style.width = ((currentModule / trainingModules.length) * 100) + "%";
+            document.getElementById('quiz-view').classList.add('hidden');
+            document.getElementById('lesson-text').classList.remove('hidden');
+            document.getElementById('next-btn').innerHTML = "<span>ወደ ፈተና እለፍ</span>";
+            isQuizMode = false;
+        }
+
+        function handleNext() {
+            if (!isQuizMode) {
+                isQuizMode = true;
+                showQuiz();
+            } else {
+                validateQuiz();
+            }
+        }
+
+        function showQuiz() {
+            document.getElementById('lesson-text').classList.add('hidden');
+            document.getElementById('quiz-view').classList.remove('hidden');
+            const quizContainer = document.getElementById('quiz-questions');
+            quizContainer.innerHTML = trainingModules[currentModule].quiz.map((q, i) => `
+                <div class="p-6 bg-slate-50 rounded-3xl border border-slate-200">
+                    <p class="font-bold text-lg mb-4">${i+1}. ${q.q}</p>
+                    <div class="grid md:grid-cols-3 gap-4">
+                        ${q.a.map((opt, oi) => `<label class="p-4 bg-white border rounded-xl flex items-center gap-3 cursor-pointer hover:bg-yellow-50"><input type="radio" name="q${i}" value="${oi}"> ${opt}</label>`).join('')}
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('next-btn').innerHTML = "<span>ፈተናውን ጨርስ</span>";
+        }
+
+        function validateQuiz() {
+            let score = 0;
+            const qList = trainingModules[currentModule].quiz;
+            qList.forEach((q, i) => {
+                const sel = document.querySelector(`input[name="q${i}"]:checked`);
+                if (sel && parseInt(sel.value) === q.c) score++;
+            });
+
+            if (score >= 8) {
+                alert(`ውጤትዎ ${score}/10 ነው። እንኳን ደስ አለዎት አልፈዋል።`);
+                if (currentModule < trainingModules.length - 1) {
+                    currentModule++;
+                    renderMenu();
+                    renderModule();
+                } else {
+                    openFinalExam();
+                }
+            } else {
+                alert(`ውጤትዎ ${score}/10 ነው። ማለፊያ 8/10 ስለሆነ እባክዎን በድጋሚ ይሞክሩ።`);
+                renderModule();
+            }
+        }
+
+        function openFinalExam() {
+            document.getElementById('dashboard').classList.add('hidden');
+            document.getElementById('final-exam-section').classList.remove('hidden');
+            const container = document.getElementById('final-questions-container');
+            container.innerHTML = finalExams.map((q, i) => `
+                <div class="p-8 bg-slate-50 rounded-3xl border border-slate-200 shadow-inner">
+                    <p class="font-bold text-xl mb-4">${i+1}. ${q.q}</p>
+                    <div class="grid md:grid-cols-3 gap-4">
+                        ${q.a.map((opt, oi) => `<label class="p-4 bg-white border rounded-xl flex items-center gap-3 cursor-pointer hover:bg-blue-50"><input type="radio" name="fq${i}" value="${oi}"> ${opt}</label>`).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function submitFinalExam() {
+            let score = 0;
+            finalExams.forEach((q, i) => {
+                const sel = document.querySelector(`input[name="fq${i}"]:checked`);
+                if (sel && parseInt(sel.value) === q.c) score++;
+            });
+
+            if (score >= 16) {
+                document.getElementById('final-exam-section').classList.add('hidden');
+                document.getElementById('certificate-section').classList.remove('hidden');
+                document.getElementById('cert-name-display').innerText = userName;
+                window.scrollTo(0, 0);
+            } else {
+                alert(`ማጠቃለያ ውጤትዎ ${score}/20 ነው። ማለፊያ 16/20 ስለሆነ እባክዎን በድጋሚ ይፈተኑ።`);
+            }
+        }
+    </script>
+</body>
+</html>
